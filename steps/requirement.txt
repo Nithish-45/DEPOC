@@ -1,0 +1,76 @@
+Data Engineering POC
+Windows Setup & Execution Guide | PowerShell + VS Code
+Goal: Run Raw CSV → Bronze → Silver → Gold → SQLite → Streamlit locally on Windows, without cloud services.
+1. Prerequisites
+Software	Version	Purpose
+Windows	10/11, 64-bit	Local OS
+VS Code	Current stable	Editor and PowerShell terminal
+Python	3.13, 64-bit	Python ETL and venv
+Eclipse Temurin JDK	17	Spark Java runtime
+PySpark	4.3.0	Bronze/Silver/Gold
+Pandas	2.3.x	SQLite data loading
+PyArrow	Compatible	Parquet
+SQLite CLI	3.x (optional)	Inspect database
+Streamlit	Compatible	Local dashboard
+Install Python from python.org/downloads/windows, Temurin 17 from adoptium.net, VS Code from code.visualstudio.com, and optionally SQLite CLI from sqlite.org/download.html. Enable PATH and JAVA_HOME during Java setup. Open a fresh PowerShell terminal after installing.
+py -3.13 --version
+java -version
+echo $env:JAVA_HOME
+sqlite3 --version
+If sqlite3 is not recognized, the Python pipeline still works because Python includes sqlite3; install the SQLite CLI only to run interactive SQL commands.
+2. Create project folders
+cd $HOME\Documents
+New-Item -ItemType Directory -Force Data_Engineering_POC
+cd Data_Engineering_POC
+New-Item -ItemType Directory -Force data\raw,data\bronze,data\silver,data\gold,scripts,database,dashboard
+Copy the existing customers.csv, products.csv and sales.csv into data\raw. Copy bronze.py, silver.py and gold.py into scripts; copy app.py into dashboard. Do not copy the Mac .venv directory.
+3. Create environment and install packages
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install "pyspark==4.3.0" "pandas>=2.3,<3" pyarrow streamlit
+python -m pip show pyspark pandas pyarrow streamlit
+If activation is blocked, run the next command in the same PowerShell session, then retry activation:
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+4. Test local Spark
+python -c "from pyspark.sql import SparkSession; s=SparkSession.builder.master('local[2]').appName('Test').getOrCreate(); print('Spark version:',s.version); s.stop()"
+Expected: Spark version: 4.3.0. If native Windows Spark reports winutils.exe/Hadoop errors, use WSL2 as a safer alternative rather than downloading unverified executables.
+5. Run the ETL pipeline
+python scripts\bronze.py
+python scripts\silver.py
+python scripts\gold.py
+Bronze reads raw CSV into Parquet; Silver removes duplicates and invalid values; Gold calculates revenue using Spark SQL, writes Parquet and loads database\mart.db. Preserve the Silver date conversion fix: col("sale_date").try_cast("date").
+Expected on the original 150-row practice data: Bronze 50 customers / 50 products / 50 sales; Silver 46 / 45 / 40. Logs and warnings may also appear.
+6. Validate SQLite
+sqlite3 database\mart.db
+.tables
+SELECT SUM(total_revenue) FROM product_sales;
+SELECT SUM(total_quantity) FROM product_sales;
+SELECT COUNT(*) FROM sales_detail;
+.quit
+Expected on the unchanged sample: city_sales, product_sales and sales_detail tables; revenue 564000.0; quantity 120; sales transactions 40. If the raw CSVs were edited, results will differ.
+7. Launch dashboard
+python -m streamlit run dashboard\app.py
+Open http://localhost:8501 in your browser. Expected dashboard KPIs on unchanged sample: revenue ₹5,64,000; quantity 120; transactions 40. Check city/category filters, charts and CSV download. Stop with Ctrl+C.
+8. Daily rerun commands
+cd $HOME\Documents\Data_Engineering_POC
+.\.venv\Scripts\Activate.ps1
+python scripts\bronze.py
+python scripts\silver.py
+python scripts\gold.py
+python -m streamlit run dashboard\app.py
+9. Final checklist
+•	☐ Versions and JAVA_HOME verified
+•	☐ Virtual environment active and packages installed
+•	☐ Three raw CSV files and four Python scripts copied
+•	☐ Bronze, Silver and Gold scripts completed
+•	☐ SQLite tables and revenue totals checked
+•	☐ Streamlit dashboard opened and filters tested
+Troubleshooting
+•	ModuleNotFoundError: activate .venv and use python -m pip install for the missing package.
+•	Malformed date: keep try_cast("date") in silver.py to turn invalid dates into null before filtering.
+•	Port 8501 in use: python -m streamlit run dashboard\app.py --server.port 8502.
+•	Dashboard database missing: run gold.py first, from the project root.
+•	Windows Spark startup failure: check Java 17, Python 3.13, JAVA_HOME and Spark logs; consider WSL2.
+

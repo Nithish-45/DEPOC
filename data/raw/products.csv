@@ -1,0 +1,51 @@
+product_id,product_name,category,price
+101,Product_01,Electronics,675
+102,Product_02,Accessories,850
+103,Product_03,Furniture,1025
+104,Product_04,Office Supplies,1200
+105,Product_05,Electronics,1375
+106,Product_06,Accessories,1550
+107,Product_07,Furniture,1725
+108,Product_08,Office Supplies,1900
+109,Product_09,Electronics,2075
+110,Product_10,Accessories,2250
+111,Product_11,Furniture,2425
+112,Product_12,Office Supplies,2600
+113,Product_13,Electronics,2775
+114,Product_14,Accessories,2950
+115,Product_15,Furniture,3125
+116,Product_16,Office Supplies,3300
+117,Product_17,Electronics,3475
+118,Product_18,Accessories,3650
+119,Product_19,Furniture,3825
+120,Product_20,Office Supplies,4000
+121,Product_21,Electronics,4175
+122,Product_22,Accessories,4350
+123,Product_23,Furniture,4525
+124,Product_24,Office Supplies,4700
+125,Product_25,Electronics,4875
+126,Product_26,Accessories,5050
+127,Product_27,Furniture,5225
+128,Product_28,Office Supplies,5400
+129,Product_29,Electronics,5575
+130,Product_30,Accessories,5750
+131,Product_31,Furniture,5925
+132,Product_32,Office Supplies,6100
+133,Product_33,Electronics,6275
+134,Product_34,Accessories,6450
+135,Product_35,Furniture,6625
+136,Product_36,Office Supplies,6800
+137,Product_37,Electronics,6975
+138,Product_38,Accessories,7150
+139,Product_39,Furniture,7325
+140,Product_40,Office Supplies,7500
+141,Product_41,Electronics,7675
+142,Product_42,Accessories,7850
+143,Product_43,Furniture,8025
+144,Product_44,Office Supplies,8200
+145,Product_45,Electronics,8375
+105,Product_05,Electronics,1375
+112,Product_12,Accessories,2600
+146,Product_46,,3500
+147,Product_47,Furniture,
+148,Product_48,Office Supplies,-250
